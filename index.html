@@ -95,6 +95,13 @@
                     </div>
                     <div class="icon-label">画廊</div>
                 </div>
+
+                <div class="desktop-icon" style="top: 150px; left: 350px;" data-app="works">
+                    <div class="icon-image">
+                        <img src="works/we-me/poster.webp" alt="作品" style="width: 50px; height: 50px; border-radius: 10px; object-fit: cover;">
+                    </div>
+                    <div class="icon-label">作品</div>
+                </div>
                 
                 <!-- 窗口容器 -->
                 <div id="windows-container">
@@ -202,6 +209,15 @@
                                 travelBox.style.padding = '0';
                                 travelBox.style.height = '100%';
                                 travelBox.innerHTML = '<iframe src="travel/ye-travel.html" title="出门旅行" style="width:100%;height:100%;border:0;display:block;border-radius:8px;background:#0d0b14;"></iframe>';
+                            }
+                            break;
+                        }
+                        case 'works': {
+                            const worksBox = document.getElementById('works-window-content');
+                            if (worksBox) {
+                                worksBox.style.padding = '0';
+                                worksBox.style.height = '100%';
+                                worksBox.innerHTML = '<iframe src="works/we-me/index.html" title="小夜的world.execute (me) ;" style="width:100%;height:100%;border:0;display:block;border-radius:8px;background:#12121e;"></iframe>';
                             }
                             break;
                         }
