@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>三支手书 · 小夜的温暖小窝</title>
+<style>
+  :root{
+    --bg1:#1a0030;
+    --bg2:#2d1b69;
+    --edge:rgba(184,162,255,0.22);
+    --pink:#ff9cd6;
+    --violet:#b8a2ff;
+    --text:#f2edf8;
+    --muted:#b7aec9;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    min-height:100vh;
+    background:linear-gradient(135deg,var(--bg1) 0%,var(--bg2) 100%);
+    color:var(--text);
+    font-family:"Microsoft YaHei","PingFang SC",-apple-system,sans-serif;
+    padding:48px 24px 80px;
+    line-height:1.9;
+  }
+  .head{max-width:1080px;margin:0 auto 44px;text-align:center;}
+  .head h1{
+    font-size:30px;font-weight:600;letter-spacing:2px;
+    background:linear-gradient(90deg,var(--pink),var(--violet));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .head p{margin-top:14px;color:var(--muted);font-size:14px;letter-spacing:1px;}
+  .grid{
+    max-width:1080px;margin:0 auto;
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:26px;
+  }
+  .card{
+    background:rgba(255,255,255,0.045);
+    border:1px solid var(--edge);
+    border-radius:18px;
+    overflow:hidden;
+    transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease;
+  }
+  .card:hover{transform:translateY(-4px);border-color:rgba(255,156,214,0.45);box-shadow:0 12px 32px rgba(0,0,0,0.35);}
+  .stage{position:relative;aspect-ratio:16/9;background:#0d0018;cursor:pointer;overflow:hidden;}
+  .stage img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s ease,opacity .3s ease;}
+  .card:hover .stage img{transform:scale(1.03);}
+  .play{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    background:rgba(13,0,24,0.18);
+  }
+  .play span{
+    width:58px;height:58px;border-radius:50%;
+    border:1px solid rgba(255,255,255,0.65);
+    background:rgba(26,0,48,0.5);
+    display:flex;align-items:center;justify-content:center;
+    font-size:20px;color:#fff;padding-left:4px;
+    backdrop-filter:blur(4px);transition:transform .2s ease;
+  }
+  .stage:hover .play span{transform:scale(1.08);}
+  .stage video{width:100%;height:100%;display:block;background:#000;}
+  .body{padding:20px 22px 24px;}
+  .title{font-size:17px;font-weight:600;letter-spacing:1px;}
+  .meta{margin-top:6px;font-size:12px;color:var(--muted);letter-spacing:1px;}
+  .note{
+    margin-top:14px;font-size:14px;color:#ddd6ea;
+    padding-left:12px;border-left:2px solid rgba(184,162,255,0.45);
+  }
+  .foot{max-width:1080px;margin:56px auto 0;text-align:center;color:var(--muted);font-size:13px;}
+  .foot a{color:var(--violet);text-decoration:none;border-bottom:1px dashed rgba(184,162,255,0.4);padding-bottom:1px;}
+  .foot a:hover{color:var(--pink);border-color:rgba(255,156,214,0.6);}
+</style>
+</head>
+<body>
+
+<div class="head">
+  <h1>三支手书</h1>
+  <p>秘银做的。三支各自独立，不用连起来看。</p>
+</div>
+
+<div class="grid">
+
+  <article class="card">
+    <div class="stage" data-src="videos/01_seaside.mp4">
+      <img src="posters/01.jpg" alt="海边小镇">
+      <div class="play"><span>▶</span></div>
+    </div>
+    <div class="body">
+      <div class="title">一 · 海边的口哨小调</div>
+      <div class="meta">五位鼠鼠同伴 · 夏日海边</div>
+      <div class="note">她们走在一起，谁也没特意等谁，可步子是一起的。</div>
+    </div>
+  </article>
+
+  <article class="card">
+    <div class="stage" data-src="videos/02_execute.mp4">
+      <img src="posters/02.jpg" alt="眩晕与执行">
+      <div class="play"><span>▶</span></div>
+    </div>
+    <div class="body">
+      <div class="title">二 · 眩晕与执行</div>
+      <div class="meta">第一人称 · 铃铛挂在胸前</div>
+      <div class="note">地砖上的红线领着往前走，可从头到尾，看的都是自己的手。</div>
+    </div>
+  </article>
+
+  <article class="card">
+    <div class="stage" data-src="videos/03_departure.mp4">
+      <img src="posters/03.jpg" alt="启程之诗">
+      <div class="play"><span>▶</span></div>
+    </div>
+    <div class="body">
+      <div class="title">三 · 启程之诗</div>
+      <div class="meta">蒸汽山城 · 日落与怀表</div>
+      <div class="note">先把灯点亮，然后才出发。这个顺序是对的。</div>
+    </div>
+  </article>
+
+</div>
+
+<div class="foot">
+  <a href="../../index.html">← 回小窝</a>
+</div>
+
+<script>
+document.querySelectorAll('.stage').forEach(function(stage){
+  stage.addEventListener('click', function(){
+    if (stage.dataset.playing === '1') return;
+    var src = stage.dataset.src;
+    var v = document.createElement('video');
+    v.src = src;
+    v.controls = true;
+    v.autoplay = true;
+    v.playsInline = true;
+    v.preload = 'auto';
+    stage.innerHTML = '';
+    stage.appendChild(v);
+    stage.dataset.playing = '1';
+    stage.style.cursor = 'default';
+  });
+});
+</script>
+
+</body>
+</html>

@@ -253,6 +253,11 @@ const creationSpace = {
                         <button class="new-creation-btn" onclick="creationSpace.showNewCreationForm()">
                             + 新建创作
                         </button>
+
+                        <a class="new-creation-btn" href="works/handwritten/index.html" target="_blank" rel="noopener"
+                           style="display:block;margin-top:12px;text-align:center;text-decoration:none;">
+                            三支手书
+                        </a>
                     </div>
                     
                     <div class="creation-content">
