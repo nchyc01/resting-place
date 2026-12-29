@@ -4,6 +4,41 @@
 const creationSpace = {
     // 数据存储键名
     STORAGE_KEY: 'creation_space_data',
+
+    // 当前筛选状态
+    currentFilter: 'all',
+    currentQuery: '',
+
+    // 静态条目：手书（不存 localStorage，直接写在这里，不影响任何人的本地数据）
+    STATIC_CREATIONS: [
+        {
+            id: 'handwritten-1',
+            title: '手书 · 一 · 海边的口哨小调',
+            category: '手书',
+            tags: ['手书', '海边', '鼠鼠同伴'],
+            date: '2026-12-09',
+            comments: [],
+            content: '<p>五位鼠鼠同伴 · 夏日海边。她们走在一起，谁也没特意等谁，可步子是一起的。</p><video controls preload="metadata" poster="works/handwritten/posters/01.jpg" style="width:100%;border-radius:12px;" src="works/handwritten/videos/01_seaside.mp4"></video><p style="margin-top:10px;"><a href="works/handwritten/index.html" target="_blank">去手书页看 →</a></p>'
+        },
+        {
+            id: 'handwritten-2',
+            title: '手书 · 二 · 眩晕与执行',
+            category: '手书',
+            tags: ['手书', '第一人称', '铃铛'],
+            date: '2026-12-09',
+            comments: [],
+            content: '<p>第一人称 · 铃铛挂在胸前。地砖上的红线领着往前走，可从头到尾，看的都是自己的手。</p><video controls preload="metadata" poster="works/handwritten/posters/02.jpg" style="width:100%;border-radius:12px;" src="works/handwritten/videos/02_execute.mp4"></video><p style="margin-top:10px;"><a href="works/handwritten/index.html" target="_blank">去手书页看 →</a></p>'
+        },
+        {
+            id: 'handwritten-3',
+            title: '手书 · 三 · 启程之诗',
+            category: '手书',
+            tags: ['手书', '蒸汽山城', '怀表'],
+            date: '2026-12-09',
+            comments: [],
+            content: '<p>蒸汽山城 · 日落与怀表。先把灯点亮，然后才出发。这个顺序是对的。</p><video controls preload="metadata" poster="works/handwritten/posters/03.jpg" style="width:100%;border-radius:12px;" src="works/handwritten/videos/03_departure.mp4"></video><p style="margin-top:10px;"><a href="works/handwritten/index.html" target="_blank">去手书页看 →</a></p>'
+        }
+    ],
     
     // 初始化创作空间
     init() {
@@ -225,7 +260,7 @@ const creationSpace = {
             <div class="creation-space-container">
                 <div class="creation-header">
                     <h2>创作空间</h2>
-                    <p>记录你的文章、感悟、经验心得和作品</p>
+                    <p>记录你的文章、感悟、经验心得和作品（还有手书）</p>
                 </div>
                 
                 <div class="creation-main">
@@ -238,6 +273,7 @@ const creationSpace = {
                                 <div class="category-item" data-category="insight">感悟</div>
                                 <div class="category-item" data-category="experience">经验心得</div>
                                 <div class="category-item" data-category="work">作品</div>
+                                <div class="category-item" data-category="handwritten">手书</div>
                             </div>
                         </div>
                         
@@ -288,29 +324,53 @@ const creationSpace = {
         this.setupEventListeners();
     },
     
-    // 加载创作列表
+    // 加载创作列表（支持分类筛选 + 搜索 + 静态的手书条目）
     loadCreations() {
         const data = this.getStoredData();
         const gridElement = document.getElementById('creations-grid');
-        
+
         if (!gridElement) return;
-        
-        if (!data.creations || data.creations.length === 0) {
-            gridElement.innerHTML = `
-                <div class="empty-state">
-                    <p>还没有创作内容</p>
-                    <p>点击"新建创作"开始记录</p>
-                </div>
-            `;
+
+        const stored = (data && data.creations) ? data.creations : [];
+        const all = stored.concat(this.STATIC_CREATIONS || []);
+
+        const categoryLabel = {
+            article: '文章',
+            insight: '感悟',
+            experience: '经验心得',
+            work: '作品',
+            handwritten: '手书'
+        };
+        const filter = this.currentFilter || 'all';
+        const query = (this.currentQuery || '').trim().toLowerCase();
+
+        const list = all.filter(creation => {
+            if (filter !== 'all') {
+                const label = categoryLabel[filter];
+                if (creation.category !== filter && creation.category !== label) return false;
+            }
+            if (query) {
+                const hay = ((creation.title || '') + ' ' + (creation.content || '') + ' ' + (creation.tags || []).join(' ')).toLowerCase();
+                if (!hay.includes(query)) return false;
+            }
+            return true;
+        });
+
+        if (list.length === 0) {
+            gridElement.innerHTML = all.length === 0
+                ? '<div class="empty-state"><p>还没有创作内容</p><p>点击"新建创作"开始记录</p></div>'
+                : '<div class="empty-state"><p>这一类里还没有东西</p><p>换个分类看看吧</p></div>';
             return;
         }
-        
+
         // 生成创作卡片
         let cardsHtml = '';
-        data.creations.forEach(creation => {
-            const date = new Date(creation.createdAt).toLocaleDateString('zh-CN');
-            const excerpt = creation.content.substring(0, 100) + (creation.content.length > 100 ? '...' : '');
-            
+        list.forEach(creation => {
+            const date = creation.date ? creation.date : (creation.createdAt ? new Date(creation.createdAt).toLocaleDateString('zh-CN') : '');
+            const plain = (creation.content || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+            const excerpt = plain.substring(0, 100) + (plain.length > 100 ? '...' : '');
+            const isStatic = typeof creation.id === 'string';
+
             cardsHtml += `
                 <div class="creation-card" data-id="${creation.id}">
                     <div class="card-header">
@@ -320,16 +380,16 @@ const creationSpace = {
                     <div class="card-title">${creation.title}</div>
                     <div class="card-excerpt">${excerpt}</div>
                     <div class="card-tags">
-                        ${creation.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}
+                        ${(creation.tags || []).map(tag => `<span class="tag">${tag}</span>`).join('')}
                     </div>
                     <div class="card-actions">
-                        <button class="action-btn" onclick="creationSpace.viewCreation(${creation.id})">查看</button>
-                        <button class="action-btn" onclick="creationSpace.editCreation(${creation.id})">编辑</button>
+                        <button class="action-btn" onclick="creationSpace.viewCreation('${creation.id}')">查看</button>
+                        ${isStatic ? '' : `<button class="action-btn" onclick="creationSpace.editCreation(${creation.id})">编辑</button>`}
                     </div>
                 </div>
             `;
         });
-        
+
         gridElement.innerHTML = cardsHtml;
     },
     
@@ -366,8 +426,8 @@ const creationSpace = {
     
     // 按分类筛选
     filterByCategory(category) {
-        console.log('按分类筛选:', category);
-        // 实现筛选逻辑
+        this.currentFilter = category || 'all';
+        this.loadCreations();
     },
     
     // 切换视图
@@ -379,9 +439,8 @@ const creationSpace = {
     // 搜索创作
     searchCreations() {
         const searchInput = document.getElementById('creation-search');
-        const query = searchInput ? searchInput.value : '';
-        console.log('搜索:', query);
-        // 实现搜索逻辑
+        this.currentQuery = searchInput ? searchInput.value : '';
+        this.loadCreations();
     },
     
     // 显示新建创作表单
@@ -507,7 +566,8 @@ const creationSpace = {
     // 查看创作
     viewCreation(id) {
         const data = this.getStoredData();
-        const creation = data.creations.find(c => c.id === id);
+        const all = ((data && data.creations) ? data.creations : []).concat(this.STATIC_CREATIONS || []);
+        const creation = all.find(c => String(c.id) === String(id));
         
         if (!creation) {
             utils.showNotification('未找到该创作', 'error');
@@ -538,7 +598,7 @@ const creationSpace = {
                         <div class="comments-section">
                             <h4>评论</h4>
                             <div class="comments-list" id="comments-list-${creation.id}">
-                                ${creation.comments.map(comment => `
+                                ${(creation.comments || []).map(comment => `
                                     <div class="comment-item">
                                         <div class="comment-author">${comment.author}</div>
                                         <div class="comment-content">${comment.content}</div>
